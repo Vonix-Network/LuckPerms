@@ -43,7 +43,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 public class BukkitPlatformListener implements Listener {
-    private static final Pattern OP_COMMAND_PATTERN = Pattern.compile("^/?(\\w+:)?(deop|op)( .*)?$");
+    private static final Pattern OP_COMMAND_PATTERN = Pattern.compile("^/?(\\w+:)?(deop|op)( .*)?$", Pattern.CASE_INSENSITIVE);
 
     private static final boolean PLUGIN_DESCRIPTION_FILE_PROVIDES_SUPPORTED;
 
@@ -65,17 +65,17 @@ public class BukkitPlatformListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPlayerCommand(PlayerCommandPreprocessEvent e) {
-        handleCommand(e.getPlayer(), e.getMessage().toLowerCase(Locale.ROOT), e);
+        handleCommand(e.getPlayer(), e.getMessage(), e);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onServerCommand(ServerCommandEvent e) {
-        handleCommand(e.getSender(), e.getCommand().toLowerCase(Locale.ROOT), e);
+        handleCommand(e.getSender(), e.getCommand(), e);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onRemoteServerCommand(RemoteServerCommandEvent e) {
-        handleCommand(e.getSender(), e.getCommand().toLowerCase(Locale.ROOT), e);
+        handleCommand(e.getSender(), e.getCommand(), e);
     }
 
     private void handleCommand(CommandSender sender, String cmdLine, Cancellable event) {
