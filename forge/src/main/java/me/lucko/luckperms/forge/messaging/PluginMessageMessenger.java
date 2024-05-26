@@ -46,10 +46,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class PluginMessageMessenger extends AbstractPluginMessageMessenger implements Messenger {
-    private static final ResourceLocation CHANNEL = new ResourceLocation(AbstractPluginMessageMessenger.CHANNEL);
+    private static final ResourceLocation CHANNEL_ID = new ResourceLocation(AbstractPluginMessageMessenger.CHANNEL);
+    private static final EventNetworkChannel CHANNEL = ChannelBuilder.named(CHANNEL_ID).eventNetworkChannel();
 
     private final LPForgePlugin plugin;
-    private EventNetworkChannel channel;
 
     public PluginMessageMessenger(LPForgePlugin plugin, IncomingMessageConsumer consumer) {
         super(consumer);
@@ -57,8 +57,7 @@ public class PluginMessageMessenger extends AbstractPluginMessageMessenger imple
     }
 
     public void init() {
-        this.channel = NetworkRegistry.newEventChannel(CHANNEL, () -> "1", predicate -> true, predicate -> true);
-        this.channel.addListener(event -> {
+        CHANNEL.addListener(event -> {
             byte[] buf = new byte[event.getPayload().readableBytes()];
             event.getPayload().readBytes(buf);
 
@@ -85,7 +84,7 @@ public class PluginMessageMessenger extends AbstractPluginMessageMessenger imple
             byteBuf.writeBytes(buf);
             Packet<?> packet = new ClientboundCustomPayloadPacket(CHANNEL, byteBuf);
 
-            player.connection.send(packet);
+            CHANNEL.send(byteBuf, PacketDistributor.PLAYER.with(player));
 
             SchedulerTask t = taskRef.getAndSet(null);
             if (t != null) {
@@ -93,6 +92,11 @@ public class PluginMessageMessenger extends AbstractPluginMessageMessenger imple
             }
         }, 10, TimeUnit.SECONDS);
         taskRef.set(task);
+    }
+
+    public static void registerChannel() {
+        // do nothing - the channels are registered in the static initializer, we just
+        // need to make sure that is called (which it will be if this method runs)
     }
 
 }
