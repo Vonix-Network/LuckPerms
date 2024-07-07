@@ -93,10 +93,10 @@ public abstract class AbstractLuckPermsPlugin implements LuckPermsPlugin {
     // init during load
     private DependencyManager dependencyManager;
     private TranslationManager translationManager;
+    private PermissionRegistry permissionRegistry;
+    private VerboseHandler verboseHandler;
 
     // init during enable
-    private VerboseHandler verboseHandler;
-    private PermissionRegistry permissionRegistry;
     private LogDispatcher logDispatcher;
     private LuckPermsConfiguration configuration;
     private OkHttpClient httpClient;
@@ -129,18 +129,8 @@ public abstract class AbstractLuckPermsPlugin implements LuckPermsPlugin {
         this.translationManager.reload();
 
         // load some utilities early
-        this.permissionRegistry = new AsyncPermissionRegistry(getBootstrap().getScheduler());
+        this.permissionRegistry = new PermissionRegistry(getBootstrap().getScheduler());
         this.verboseHandler = new VerboseHandler(getBootstrap().getScheduler());
-
-        // load configuration
-        getLogger().info("Loading configuration...");
-        ConfigurationAdapter configFileAdapter = provideConfigurationAdapter();
-        this.configuration = new LuckPermsConfiguration(this, new MultiConfigurationAdapter(this,
-                new FileSecretConfigAdapter(this),
-                new SystemPropertyConfigAdapter(this),
-                new EnvironmentVariableConfigAdapter(this),
-                configFileAdapter
-        ));
     }
 
     public final void enable() {
@@ -150,8 +140,7 @@ public abstract class AbstractLuckPermsPlugin implements LuckPermsPlugin {
         // send the startup banner
         Message.STARTUP_BANNER.send(getConsoleSender(), getBootstrap());
 
-        // load some utilities early
-        this.verboseHandler = new VerboseHandler(getBootstrap().getScheduler());
+        // setup log dispatcher instance early
         this.logDispatcher = new LogDispatcher(this);
 
         // setup a bytebin instance
