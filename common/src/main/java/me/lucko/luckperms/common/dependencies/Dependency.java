@@ -238,8 +238,8 @@ public enum Dependency {
     JEDIS(
             "redis.clients",
             "jedis",
-            "4.4.3",
-            "wwwoCDPCywcfoNwpvwP95kXYusXSTtXhuVrB31sxE0k=",
+            "5.2.0",
+            "3U+9osED8xmrSVrbK8GQYTmEB0bP1MZrJ3ENGvmDgtQ=",
             Relocation.of("jedis", "redis{}clients{}jedis"),
             Relocation.of("commonspool2", "org{}apache{}commons{}pool2")
     ),
