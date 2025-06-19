@@ -119,8 +119,8 @@ public enum Dependency {
     BYTEBUDDY(
             "net{}bytebuddy",
             "byte-buddy",
-            "1.10.22",
-            "+TGtxDkxd6+lJExHJXqDlV4n/gR8QJN4xu2gkPsHSoQ=",
+            "1.15.11",
+            "+giZiq4ee9roO94HEsUOhETXHA4MGWuyJHrejUrQ65A=",
             Relocation.of("bytebuddy", "net{}bytebuddy")
     ),
     COMMODORE(
