@@ -75,8 +75,12 @@ public class NeoForgeSenderFactory extends SenderFactory<LPNeoForgePlugin, Comma
         Locale locale;
         if (sender.getEntity() instanceof ServerPlayer) {
             ServerPlayer player = (ServerPlayer) sender.getEntity();
-            UserCapabilityImpl user = UserCapabilityImpl.get(player);
-            locale = user.getLocale(player);
+            UserCapabilityImpl user = UserCapabilityImpl.getNullable(player);
+            if (user != null && user.isInitialised()) {
+                locale = user.getLocale(player);
+            } else {
+                locale = null;
+            }
         } else {
             locale = null;
         }
@@ -88,8 +92,11 @@ public class NeoForgeSenderFactory extends SenderFactory<LPNeoForgePlugin, Comma
     protected Tristate getPermissionValue(CommandSourceStack commandSource, String node) {
         if (commandSource.getEntity() instanceof ServerPlayer) {
             ServerPlayer player = (ServerPlayer) commandSource.getEntity();
-            UserCapability user = UserCapabilityImpl.get(player);
-            return user.checkPermission(node);
+            UserCapabilityImpl user = UserCapabilityImpl.getNullable(player);
+            if (user != null && user.isInitialised()) {
+                return user.checkPermission(node);
+            }
+            // Fall through to undefined if not initialized
         }
 
         VerboseCheckTarget target = VerboseCheckTarget.internal(commandSource.getTextName());

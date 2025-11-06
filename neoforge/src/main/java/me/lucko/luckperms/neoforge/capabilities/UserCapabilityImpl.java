@@ -102,6 +102,10 @@ public class UserCapabilityImpl implements UserCapability {
         }
     }
 
+    public boolean isInitialised() {
+        return this.initialised && !this.invalidated;
+    }
+
     public void invalidate() {
         this.invalidated = false;
         this.user = null;

@@ -80,7 +80,7 @@ public class NeoForgePermissionHandler implements IPermissionHandler {
     public <T> T getPermission(ServerPlayer player, PermissionNode<T> node, PermissionDynamicContext<?>... context) {
         UserCapabilityImpl capability = UserCapabilityImpl.getNullable(player);
 
-        if (capability != null) {
+        if (capability != null && capability.isInitialised()) {
             User user = capability.getUser();
             QueryOptions queryOptions = capability.getQueryOptionsCache().getQueryOptions();
 

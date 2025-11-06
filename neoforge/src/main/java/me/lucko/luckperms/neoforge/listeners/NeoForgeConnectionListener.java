@@ -60,7 +60,7 @@ public class NeoForgeConnectionListener extends AbstractConnectionListener {
         this.plugin = plugin;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onGatherLoginConfigurationTasks(RegisterConfigurationTasksEvent event) {
         PacketListener packetListener = event.getListener();
         if (!(packetListener instanceof ServerConfigurationPacketListenerImpl)) {

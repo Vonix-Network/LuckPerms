@@ -152,8 +152,12 @@ public final class BrigadierInjector {
                     }
                     state = user.getCachedData().getPermissionData().checkPermission(permission);
                 } else {
-                    UserCapability user = UserCapabilityImpl.get(player);
-                    state = user.checkPermission(this.permission);
+                    UserCapabilityImpl userCapability = UserCapabilityImpl.getNullable(player);
+                    if (userCapability == null || !userCapability.isInitialised()) {
+                        // Capability not initialized yet, fall back to default
+                        return this.delegate.test(source);
+                    }
+                    state = userCapability.checkPermission(this.permission);
                 }
 
                 if (state != Tristate.UNDEFINED) {

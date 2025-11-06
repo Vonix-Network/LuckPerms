@@ -80,11 +80,19 @@ public abstract class ContextManager<S, P extends S> {
     public abstract QueryOptionsSupplier getCacheFor(S subject);
 
     public QueryOptions getQueryOptions(S subject) {
-        return getCacheFor(subject).getQueryOptions();
+        QueryOptionsSupplier cache = getCacheFor(subject);
+        if (cache == null) {
+            return getStaticQueryOptions();
+        }
+        return cache.getQueryOptions();
     }
 
     public ImmutableContextSet getContext(S subject) {
-        return getCacheFor(subject).getContextSet();
+        QueryOptionsSupplier cache = getCacheFor(subject);
+        if (cache == null) {
+            return getStaticContext();
+        }
+        return cache.getContextSet();
     }
 
     public QueryOptions getStaticQueryOptions() {

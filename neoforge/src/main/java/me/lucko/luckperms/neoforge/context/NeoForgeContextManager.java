@@ -55,7 +55,11 @@ public class NeoForgeContextManager extends ContextManager<ServerPlayer, ServerP
             throw new NullPointerException("subject");
         }
 
-        return UserCapabilityImpl.get(subject).getQueryOptionsCache();
+        UserCapabilityImpl capability = UserCapabilityImpl.getNullable(subject);
+        if (capability == null || !capability.isInitialised()) {
+            return null; // Capability not ready yet, return null instead of throwing
+        }
+        return capability.getQueryOptionsCache();
     }
 
     @Override
@@ -71,7 +75,7 @@ public class NeoForgeContextManager extends ContextManager<ServerPlayer, ServerP
     @Override
     public void invalidateCache(ServerPlayer subject) {
         UserCapabilityImpl capability = UserCapabilityImpl.getNullable(subject);
-        if (capability != null) {
+        if (capability != null && capability.isInitialised()) {
             capability.getQueryOptionsCache().invalidate();
         }
     }
