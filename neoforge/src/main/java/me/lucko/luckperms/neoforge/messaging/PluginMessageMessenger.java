@@ -58,12 +58,32 @@ public class PluginMessageMessenger extends AbstractPluginMessageMessenger imple
 
     @SubscribeEvent
     private void register(final RegisterPayloadHandlersEvent event) {
-        event.registrar("1").executesOn(HandlerThread.NETWORK).commonBidirectional(
+        var registrar = event.registrar("1")
+                .optional() // Make registration optional to prevent issues
+                .executesOn(HandlerThread.NETWORK);
+
+        // Register for play phase
+        registrar.playBidirectional(
                 PAYLOAD_TYPE,
                 StreamCodec.of(
                         (bytebuf, wrapper) -> bytebuf.writeBytes(wrapper.bytes),
                         buf -> {
                             byte[] bytes = new byte[buf.readableBytes()];
+                            buf.readBytes(bytes);
+                            return new MessageWrapper(bytes);
+                        }
+                ),
+                (payload, context) -> handleIncomingMessage(payload.bytes())
+        );
+
+        // Also register for configuration phase
+        registrar.configurationBidirectional(
+                PAYLOAD_TYPE,
+                StreamCodec.of(
+                        (bytebuf, wrapper) -> bytebuf.writeBytes(wrapper.bytes),
+                        buf -> {
+                            byte[] bytes = new byte[buf.readableBytes()];
+                            buf.readBytes(bytes);
                             return new MessageWrapper(bytes);
                         }
                 ),
