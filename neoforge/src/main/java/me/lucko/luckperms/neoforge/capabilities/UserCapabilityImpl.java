@@ -107,7 +107,7 @@ public class UserCapabilityImpl implements UserCapability {
     }
 
     public void invalidate() {
-        this.invalidated = false;
+        this.invalidated = true;
         this.user = null;
         this.queryOptionsCache = null;
         this.language = null;

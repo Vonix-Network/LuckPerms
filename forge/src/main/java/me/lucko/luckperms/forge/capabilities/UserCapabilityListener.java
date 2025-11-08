@@ -66,8 +66,10 @@ public class UserCapabilityListener {
             UserCapabilityImpl current = UserCapabilityImpl.get(currentPlayer);
 
             current.initialise(previous);
-            current.getQueryOptionsCache().invalidate();
-        } catch (IllegalStateException e) {
+            if (current.getQueryOptionsCache() != null) {
+                current.getQueryOptionsCache().invalidate();
+            }
+        } catch (IllegalStateException | NullPointerException e) {
             // continue on if we cannot copy original data
         } finally {
             previousPlayer.invalidateCaps();

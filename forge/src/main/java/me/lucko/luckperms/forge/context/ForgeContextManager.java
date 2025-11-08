@@ -55,7 +55,11 @@ public class ForgeContextManager extends ContextManager<ServerPlayer, ServerPlay
             throw new NullPointerException("subject");
         }
 
-        return UserCapabilityImpl.get(subject).getQueryOptionsCache();
+        UserCapabilityImpl capability = UserCapabilityImpl.getNullable(subject);
+        if (capability == null) {
+            return null; // Capability not ready yet
+        }
+        return capability.getQueryOptionsCache();
     }
 
     @Override
@@ -72,7 +76,10 @@ public class ForgeContextManager extends ContextManager<ServerPlayer, ServerPlay
     public void invalidateCache(ServerPlayer subject) {
         UserCapabilityImpl capability = UserCapabilityImpl.getNullable(subject);
         if (capability != null) {
-            capability.getQueryOptionsCache().invalidate();
+            QueryOptionsCache<ServerPlayer> cache = capability.getQueryOptionsCache();
+            if (cache != null) {
+                cache.invalidate();
+            }
         }
     }
 

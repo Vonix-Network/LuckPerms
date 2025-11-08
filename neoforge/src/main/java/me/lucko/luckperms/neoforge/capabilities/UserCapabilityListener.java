@@ -60,8 +60,10 @@ public class UserCapabilityListener {
 
             current.initialise(previous);
             previous.invalidate();
-            current.getQueryOptionsCache().invalidate();
-        } catch (IllegalStateException e) {
+            if (current.getQueryOptionsCache() != null) {
+                current.getQueryOptionsCache().invalidate();
+            }
+        } catch (IllegalStateException | NullPointerException e) {
             // continue on if we cannot copy original data
         }
     }
