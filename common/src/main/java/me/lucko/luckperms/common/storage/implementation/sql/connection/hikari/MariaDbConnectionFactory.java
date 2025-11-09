@@ -40,8 +40,8 @@ public class MariaDbConnectionFactory extends DriverBasedHikariConnectionFactory
     }
 
     @Override
-    protected String defaultPort() {
-        return "3306";
+    protected int defaultPort() {
+        return 3306;
     }
 
     @Override
