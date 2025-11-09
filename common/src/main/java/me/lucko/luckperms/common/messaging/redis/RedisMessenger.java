@@ -58,18 +58,31 @@ public class RedisMessenger implements Messenger {
     }
 
     public void init(String address, String username, String password, boolean ssl) {
-        String[] addressSplit = address.split(":");
-        String host = addressSplit[0];
-        int port = addressSplit.length > 1 ? Integer.parseInt(addressSplit[1]) : Protocol.DEFAULT_PORT;
+        this.init(new JedisPooled(parseAddress(address), jedisConfig(username, password, ssl)));
+    }
 
-        if (username == null) {
-            this.jedisPool = new JedisPool(new JedisPoolConfig(), host, port, Protocol.DEFAULT_TIMEOUT, password, ssl);
-        } else {
-            this.jedisPool = new JedisPool(new JedisPoolConfig(), host, port, Protocol.DEFAULT_TIMEOUT, username, password, ssl);
-        }
-
-        this.sub = new Subscription();
+    private void init(UnifiedJedis jedis) {
+        this.jedis = jedis;
+        this.sub = new Subscription(this);
         this.plugin.getBootstrap().getScheduler().executeAsync(this.sub);
+    }
+
+    private static JedisClientConfig jedisConfig(String username, String password, boolean ssl) {
+        return DefaultJedisClientConfig.builder()
+                .user(username)
+                .password(password)
+                .ssl(ssl)
+                .timeoutMillis(Protocol.DEFAULT_TIMEOUT)
+                .build();
+    }
+
+    private static HostAndPort parseAddress(String address) {
+        com.google.common.net.HostAndPort hostAndPort = com.google.common.net.HostAndPort.fromString(address)
+                .requireBracketsForIPv6()
+                .withDefaultPort(Protocol.DEFAULT_PORT);
+        String host = hostAndPort.getHostText();
+        int port = hostAndPort.getPort();
+        return new HostAndPort(host, port);
     }
 
     @Override
