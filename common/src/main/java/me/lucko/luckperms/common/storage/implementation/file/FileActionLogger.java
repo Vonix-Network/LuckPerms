@@ -166,10 +166,10 @@ public class FileActionLogger {
     }
 
     public LogPage getLogPage(FilterList<Action> filters, @Nullable PageParameters page) throws IOException {
-        List<LoggedAction> filtered = loadLog(filters)
+        List<LoggedAction> filtered = new java.util.ArrayList<>(loadLog(filters)
                 .sorted(Comparator.comparing(LoggedAction::getTimestamp))
-                .collect(Collectors.toList())
-                .reversed();
+                .collect(Collectors.toList()));
+        java.util.Collections.reverse(filtered);
 
         int size = filtered.size();
         List<LoggedAction> paginated = page != null ? page.paginate(filtered) : filtered;

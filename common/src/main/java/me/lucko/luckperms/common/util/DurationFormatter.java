@@ -72,7 +72,7 @@ public class DurationFormatter {
      * @return the formatted string
      */
     public String formatString(Duration duration) {
-        return PlainComponentSerializer.plain().serialize(TranslationManager.render(format(duration)));
+        return PlainTextComponentSerializer.plainText().serialize(TranslationManager.render(format(duration)));
     }
 
     /**

@@ -116,6 +116,7 @@ public final class StandardNodeMatchers {
 
         MetaKeyEquals(String metaKey) {
             super(Comparison.SIMILAR, Meta.key(metaKey, Comparison.WILDCARD));
+            this.metaKey = metaKey;
         }
 
         @Override

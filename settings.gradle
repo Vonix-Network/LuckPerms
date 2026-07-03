@@ -21,7 +21,7 @@ include (
         'api',
         'common',
         'common:loader-utils',
-        'common:minecraft',
+        
         'common:placeholders',
         'bukkit',
         'bukkit:loader',
@@ -29,7 +29,7 @@ include (
         'bukkit-legacy:loader',
         'bungee',
         'bungee:loader',
-        'fabric',
+        
         'forge',
         'forge:loader',
         'forge:forge-api',
